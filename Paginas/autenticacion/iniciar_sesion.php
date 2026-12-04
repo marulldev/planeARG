@@ -115,7 +115,7 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                         required>
                 </div>
 
-                <div class="campo-autenticacion">
+                <div class="campo-autenticacion campo-contrasena-visible">
                     <label for="contrasena">Contraseña</label>
                     <input
                         id="contrasena"
@@ -124,6 +124,14 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                         autocomplete="current-password"
                         placeholder="Tu contraseña"
                         required>
+                    <button
+                        class="boton-visibilidad-contrasena"
+                        type="button"
+                        data-toggle-secret-field="contrasena"
+                        aria-label="Mostrar contraseña"
+                        aria-pressed="false">
+                        <img src="/publico/icon/eye.png" alt="">
+                    </button>
                 </div>
 
                 <button class="boton-autenticacion" type="submit">Ingresar</button>
@@ -138,6 +146,20 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
     </main>
 
     <?php include __DIR__ . '/../plantilla/pie_pagina.php'; ?>
+    <script>
+        document.querySelectorAll("[data-toggle-secret-field]").forEach((boton) => {
+            boton.addEventListener("click", () => {
+                const campo = document.getElementById(boton.dataset.toggleSecretField);
+                const mostrar = campo.type === "password";
+                campo.type = mostrar ? "text" : "password";
+                boton.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+                boton.setAttribute("aria-pressed", String(mostrar));
+                boton.querySelector("img").src = mostrar
+                    ? "/publico/icon/hidden.png"
+                    : "/publico/icon/eye.png";
+            });
+        });
+    </script>
 </body>
 
 </html>
