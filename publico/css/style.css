@@ -1010,6 +1010,23 @@ a {
     color: #536171;
 }
 
+.estado-concretada,
+.estado-concretado,
+.vuelo-gestion-concretado,
+.historial-compras-estado.estado-concretado {
+    background: #e7f6ed;
+    color: #17643a;
+}
+
+.vuelo-gestion-concretado {
+    display: inline-block;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
 .gestion-reserva-estado-acciones form,
 .gestion-reserva-estado-acciones .boton-reserva {
     width: 100%;
