@@ -35,7 +35,18 @@ $etiquetaRol = match ($tipoUsuario) {
             <span class="nombre-marca">PlaneARG</span>
         </a>
 
-        <nav class="navegacion-principal" aria-label="Navegación principal">
+        <button
+            class="boton-menu-movil"
+            type="button"
+            aria-label="Abrir menú"
+            aria-controls="navegacion-principal"
+            aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="navegacion-principal" id="navegacion-principal" aria-label="Navegación principal">
             <a href="/Paginas/Info/acerca_nosotros.php"
                 class="<?= $paginaActual === 'acerca_nosotros.php' ? 'activo' : '' ?>"
                 <?= $paginaActual === 'acerca_nosotros.php' ? 'aria-current="page"' : '' ?>>
@@ -61,3 +72,25 @@ $etiquetaRol = match ($tipoUsuario) {
         </nav>
     </div>
 </header>
+
+<script>
+    const botonMenuMovil = document.querySelector(".boton-menu-movil");
+    const navegacionPrincipal = document.getElementById("navegacion-principal");
+
+    if (botonMenuMovil && navegacionPrincipal) {
+        botonMenuMovil.addEventListener("click", () => {
+            const menuAbierto = botonMenuMovil.getAttribute("aria-expanded") !== "true";
+            botonMenuMovil.setAttribute("aria-expanded", String(menuAbierto));
+            botonMenuMovil.setAttribute("aria-label", menuAbierto ? "Cerrar menú" : "Abrir menú");
+            navegacionPrincipal.classList.toggle("menu-abierto", menuAbierto);
+        });
+
+        navegacionPrincipal.querySelectorAll("a").forEach((enlace) => {
+            enlace.addEventListener("click", () => {
+                botonMenuMovil.setAttribute("aria-expanded", "false");
+                botonMenuMovil.setAttribute("aria-label", "Abrir menú");
+                navegacionPrincipal.classList.remove("menu-abierto");
+            });
+        });
+    }
+</script>

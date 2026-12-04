@@ -163,6 +163,10 @@ a {
     width: auto;
 }
 
+.boton-menu-movil {
+    display: none;
+}
+
 .navegacion-principal a {
     padding: 8px 16px;
     border-radius: 999px;
@@ -1276,13 +1280,104 @@ a {
     }
 
     .contenedor-encabezado {
+        width: calc(100% - 24px);
+        max-width: none;
+        height: 60px;
+        margin: 6px auto 0;
+        padding: 8px 12px;
+        border-radius: 18px;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .encabezado-principal {
+        min-height: 76px;
+        padding: 8px 0;
+    }
+
+    .circulo-flashero {
+        display: none;
+    }
+
+    .nombre-marca {
+        font-size: 1.05rem;
+    }
+
+    .boton-menu-movil {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: #0d5aa8;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    .boton-menu-movil span {
+        width: 20px;
+        height: 2px;
+        border-radius: 2px;
+        background: #ffffff;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
     }
 
     .navegacion-principal {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        left: 0;
         width: 100%;
-        justify-content: space-between;
+        max-height: calc(100vh - 92px);
+        padding: 10px;
+        border: 1px solid rgba(19, 54, 93, 0.12);
+        border-radius: 16px;
+        background: aliceblue;
+        box-shadow: 0 12px 28px rgba(19, 54, 93, 0.18);
+        display: none;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 6px;
+        overflow-y: auto;
+    }
+
+    .navegacion-principal.menu-abierto {
+        display: flex;
+    }
+
+    .navegacion-principal a {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px 14px;
+        text-align: center;
+    }
+
+    .navegacion-principal .enlace-perfil-sin-icono,
+    .navegacion-principal .enlace-perfil-con-icono {
+        justify-content: center;
+        padding: 12px 14px;
+    }
+
+    .navegacion-principal .saludo-usuario {
+        display: block;
+        padding: 4px 8px;
+        text-align: center;
     }
 
     .contenedor-pie {
