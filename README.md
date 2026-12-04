@@ -25,6 +25,7 @@ La hoja de estilos principal está en `publico/css/style.css`. Las dependencias 
 
 ## credenciales
 
--credenciales ceo : felipenoseda6@gmail.com  ------------ contraseña: ceo12
--crdenciales: ususario : matitorino04@gmail.com --------- contraseña: usuario12
--credenciales admin : mallorquin@gmail.com -------------- contraseña : admin12
+-credenciales ceo : felipenoseda6@gmail.com  --------- contraseña: ceo12
+-crdenciales: ususario : matitorino04@gmail.com ------ contraseña: usuario12
+-credenciales admin : mallorquin@gmail.com ----------- contraseña : admin12
+
