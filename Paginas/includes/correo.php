@@ -49,9 +49,30 @@ function enviarCorreoRecuperacion(string $destinatario, string $urlRestablecimie
     enviarCorreoMailApi(
         $destinatario,
         'Recuperar contraseña de PlaneARG',
-        '<p>Recibimos una solicitud para cambiar la contraseña de tu cuenta PlaneARG.</p>'
-            . '<p><a href="' . $urlSegura . '">Crear una contraseña nueva</a></p>'
-            . '<p>El enlace vence en 30 minutos. Si no pediste este cambio, podés ignorar este mensaje.</p>',
+        '<!doctype html>'
+            . '<html lang="es"><head><meta charset="UTF-8"></head>'
+            . '<body style="margin:0;padding:0;background-color:#f4f7fb;color:#132238;font-family:Arial,Helvetica,sans-serif;">'
+            . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f7fb;">'
+            . '<tr><td align="center" style="padding:36px 16px;">'
+            . '<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;">'
+            . '<tr><td style="padding:28px 36px;background-color:#132238;color:#ffffff;font-size:28px;font-weight:bold;letter-spacing:-1px;">'
+            . 'Plane<span style="color:#72d5f4;">ARG</span>'
+            . '</td></tr>'
+            . '<tr><td style="padding:36px;">'
+            . '<h1 style="margin:0 0 18px;color:#132238;font-size:24px;line-height:1.3;">Recuperá tu contraseña</h1>'
+            . '<p style="margin:0 0 24px;color:#40546a;font-size:16px;line-height:1.6;">'
+            . 'Recibimos una solicitud para cambiar la contraseña de tu cuenta PlaneARG. Usá el botón para crear una nueva.'
+            . '</p>'
+            . '<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 28px;">'
+            . '<tr><td align="center" style="border-radius:6px;background-color:#0d5aa8;">'
+            . '<a href="' . $urlSegura . '" style="display:inline-block;padding:14px 24px;border:1px solid #0d5aa8;border-radius:6px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">Crear contraseña nueva</a>'
+            . '</td></tr></table>'
+            . '<p style="margin:0 0 14px;color:#526273;font-size:14px;line-height:1.6;">El enlace vence en 30 minutos.</p>'
+            . '<p style="margin:0;color:#526273;font-size:14px;line-height:1.6;">Si no pediste este cambio, podés ignorar este mensaje.</p>'
+            . '</td></tr>'
+            . '<tr><td style="padding:18px 36px;background-color:#f4f7fb;color:#526273;font-size:12px;line-height:1.5;">PlaneARG · Consultá vuelos y organizá tus reservas.</td></tr>'
+            . '</table></td></tr></table>'
+            . '</body></html>',
         "Recibimos una solicitud para cambiar la contraseña de tu cuenta PlaneARG.\n\n"
             . "Abrí este enlace para crear una contraseña nueva (vence en 30 minutos):\n"
             . $urlRestablecimiento
