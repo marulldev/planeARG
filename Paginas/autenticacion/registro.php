@@ -49,8 +49,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $erroresRegistro[] = 'Ingresá un correo electrónico válido de hasta 100 caracteres.';
         }
 
-        if (!preg_match('/\A.{1,20}\z/u', $telefonoIngresado)) {
-            $erroresRegistro[] = 'Ingresá un teléfono de hasta 20 caracteres.';
+        if (!preg_match('/\A[0-9+(). -]{7,20}\z/u', $telefonoIngresado)) {
+            $erroresRegistro[] = 'Ingresá un teléfono válido, con 7 a 15 dígitos y solo números, espacios, +, paréntesis o guiones.';
+        } else {
+            $cantidadDigitosTelefono = preg_replace('/[^0-9]/', '', $telefonoIngresado);
+            if (strlen((string) $cantidadDigitosTelefono) < 7 || strlen((string) $cantidadDigitosTelefono) > 15) {
+                $erroresRegistro[] = 'Ingresá un teléfono válido, con 7 a 15 dígitos.';
+            }
         }
 
         if ($solicitudCeo) {
@@ -232,16 +237,15 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                             required>
                         <button
                             class="boton-visibilidad-contrasena"
-                            id="alternar-visibilidad-contrasena"
                             type="button"
+                            data-toggle-secret-field="contrasena"
                             aria-label="Mostrar contraseña"
-                            aria-controls="contrasena"
                             aria-pressed="false">
                             <img src="../../publico/icon/eye.png" alt="">
                         </button>
                     </div>
 
-                    <div class="campo-autenticacion">
+                    <div class="campo-autenticacion campo-contrasena-visible">
                         <label for="repetir-contrasena">Repetir contraseña</label>
                         <input
                             id="repetir-contrasena"
@@ -252,6 +256,14 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                             autocomplete="new-password"
                             placeholder="Repetí tu contraseña"
                             required>
+                        <button
+                            class="boton-visibilidad-contrasena"
+                            type="button"
+                            data-toggle-secret-field="repetir-contrasena"
+                            aria-label="Mostrar contraseña"
+                            aria-pressed="false">
+                            <img src="../../publico/icon/eye.png" alt="">
+                        </button>
                     </div>
                 </div>
 
@@ -275,8 +287,10 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                         name="telefono"
                         type="tel"
                         maxlength="20"
+                        minlength="7"
+                        pattern="[0-9+(). \-]{7,20}"
                         autocomplete="tel"
-                        placeholder="Tu número de teléfono"
+                        placeholder="Ej: 11 1234-5678"
                         value="<?= $escapar($telefonoIngresado) ?>"
                         required>
                 </div>
@@ -329,9 +343,6 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
 
     <?php include __DIR__ . '/../plantilla/pie_pagina.php'; ?>
     <script>
-        const campoContrasena = document.getElementById("contrasena");
-        const botonVisibilidadContrasena = document.getElementById("alternar-visibilidad-contrasena");
-        const iconoVisibilidadContrasena = botonVisibilidadContrasena.querySelector("img");
         const opcionCeo = document.getElementById("soy-ceo");
         const campoAerolineaCeo = document.getElementById("campo-aerolinea-ceo");
         const seleccionAerolinea = document.getElementById("cod-aerolinea");
@@ -346,14 +357,17 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
         opcionCeo.addEventListener("change", actualizarCampoAerolinea);
         actualizarCampoAerolinea();
 
-        botonVisibilidadContrasena.addEventListener("click", () => {
-            const mostrarContrasena = campoContrasena.type === "password";
-            campoContrasena.type = mostrarContrasena ? "text" : "password";
-            botonVisibilidadContrasena.setAttribute("aria-label", mostrarContrasena ? "Ocultar contraseña" : "Mostrar contraseña");
-            botonVisibilidadContrasena.setAttribute("aria-pressed", String(mostrarContrasena));
-            iconoVisibilidadContrasena.src = mostrarContrasena ?
-                "../../publico/icon/hidden.png" :
-                "../../publico/icon/eye.png";
+        document.querySelectorAll("[data-toggle-secret-field]").forEach((boton) => {
+            boton.addEventListener("click", () => {
+                const campo = document.getElementById(boton.dataset.toggleSecretField);
+                const mostrar = campo.type === "password";
+                campo.type = mostrar ? "text" : "password";
+                boton.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+                boton.setAttribute("aria-pressed", String(mostrar));
+                boton.querySelector("img").src = mostrar
+                    ? "../../publico/icon/hidden.png"
+                    : "../../publico/icon/eye.png";
+            });
         });
     </script>
 </body>

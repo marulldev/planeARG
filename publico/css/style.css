@@ -163,6 +163,10 @@ a {
     width: auto;
 }
 
+.boton-menu-movil {
+    display: none;
+}
+
 .navegacion-principal a {
     padding: 8px 16px;
     border-radius: 999px;
@@ -1006,6 +1010,23 @@ a {
     color: #536171;
 }
 
+.estado-concretada,
+.estado-concretado,
+.vuelo-gestion-concretado,
+.historial-compras-estado.estado-concretado {
+    background: #e7f6ed;
+    color: #17643a;
+}
+
+.vuelo-gestion-concretado {
+    display: inline-block;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
 .gestion-reserva-estado-acciones form,
 .gestion-reserva-estado-acciones .boton-reserva {
     width: 100%;
@@ -1276,13 +1297,104 @@ a {
     }
 
     .contenedor-encabezado {
+        width: calc(100% - 24px);
+        max-width: none;
+        height: 60px;
+        margin: 6px auto 0;
+        padding: 8px 12px;
+        border-radius: 18px;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .encabezado-principal {
+        min-height: 76px;
+        padding: 8px 0;
+    }
+
+    .circulo-flashero {
+        display: none;
+    }
+
+    .nombre-marca {
+        font-size: 1.05rem;
+    }
+
+    .boton-menu-movil {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: #0d5aa8;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    .boton-menu-movil span {
+        width: 20px;
+        height: 2px;
+        border-radius: 2px;
+        background: #ffffff;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .boton-menu-movil[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
     }
 
     .navegacion-principal {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        left: 0;
         width: 100%;
-        justify-content: space-between;
+        max-height: calc(100vh - 92px);
+        padding: 10px;
+        border: 1px solid rgba(19, 54, 93, 0.12);
+        border-radius: 16px;
+        background: aliceblue;
+        box-shadow: 0 12px 28px rgba(19, 54, 93, 0.18);
+        display: none;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 6px;
+        overflow-y: auto;
+    }
+
+    .navegacion-principal.menu-abierto {
+        display: flex;
+    }
+
+    .navegacion-principal a {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px 14px;
+        text-align: center;
+    }
+
+    .navegacion-principal .enlace-perfil-sin-icono,
+    .navegacion-principal .enlace-perfil-con-icono {
+        justify-content: center;
+        padding: 12px 14px;
+    }
+
+    .navegacion-principal .saludo-usuario {
+        display: block;
+        padding: 4px 8px;
+        text-align: center;
     }
 
     .contenedor-pie {
@@ -2495,6 +2607,31 @@ a {
     background: #ffffff;
 }
 
+.reporte-ventas-filtros-ceo {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.reporte-ventas-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border: 1px solid #dce6ee;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.reporte-ventas-resumen p {
+    margin: 0;
+    color: #26384b;
+}
+
+.reporte-ventas-resumen p span {
+    color: #40546a;
+    font-weight: 700;
+}
+
 .reporte-ventas-campo {
     display: grid;
     gap: 6px;
@@ -2648,6 +2785,10 @@ a {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .reporte-ventas-filtros-ceo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .reporte-ventas-aplicar {
         grid-column: 1 / -1;
     }
@@ -2666,6 +2807,10 @@ a {
     }
 
     .reporte-ventas-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .reporte-ventas-filtros-ceo {
         grid-template-columns: 1fr;
     }
 
@@ -3303,6 +3448,34 @@ a {
     font-size: 0.9rem;
 }
 
+.reporte-ocupacion-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-bottom: 10px;
+    padding: 16px 18px;
+    border: 1px solid #dce6ee;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.reporte-ocupacion-resumen p {
+    margin: 0;
+    color: #26384b;
+}
+
+.reporte-ocupacion-resumen p span {
+    color: #40546a;
+    font-weight: 700;
+}
+
+.reporte-ocupacion-nota {
+    margin: 0 0 16px;
+    color: #536171;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
 @media (max-width: 760px) {
     .reporte-vuelos-filtros {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3336,6 +3509,10 @@ a {
     .reporte-vuelos-datos + .reporte-vuelos-datos {
         border-top: 1px solid #e6edf3;
         border-left: 0;
+    }
+
+    .reporte-ocupacion-datos {
+        border-top: 1px solid #e6edf3;
     }
 
     .reporte-vuelos-paginacion > div {
