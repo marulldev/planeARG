@@ -49,8 +49,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $erroresRegistro[] = 'Ingresá un correo electrónico válido de hasta 100 caracteres.';
         }
 
-        if (!preg_match('/\A.{1,20}\z/u', $telefonoIngresado)) {
-            $erroresRegistro[] = 'Ingresá un teléfono de hasta 20 caracteres.';
+        if (!preg_match('/\A[0-9+(). -]{7,20}\z/u', $telefonoIngresado)) {
+            $erroresRegistro[] = 'Ingresá un teléfono válido, con 7 a 15 dígitos y solo números, espacios, +, paréntesis o guiones.';
+        } else {
+            $cantidadDigitosTelefono = preg_replace('/[^0-9]/', '', $telefonoIngresado);
+            if (strlen((string) $cantidadDigitosTelefono) < 7 || strlen((string) $cantidadDigitosTelefono) > 15) {
+                $erroresRegistro[] = 'Ingresá un teléfono válido, con 7 a 15 dígitos.';
+            }
         }
 
         if ($solicitudCeo) {
@@ -275,8 +280,10 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                         name="telefono"
                         type="tel"
                         maxlength="20"
+                        minlength="7"
+                        pattern="[0-9+(). \-]{7,20}"
                         autocomplete="tel"
-                        placeholder="Tu número de teléfono"
+                        placeholder="Ej: 11 1234-5678"
                         value="<?= $escapar($telefonoIngresado) ?>"
                         required>
                 </div>
