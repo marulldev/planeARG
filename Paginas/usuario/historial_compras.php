@@ -25,7 +25,7 @@ $conexion = null;
 try {
     $conexion = conectarBaseDeDatos();
     $consulta = $conexion->prepare(
-        "SELECT r.codReserva, r.fechaReserva, r.estadoReserva,
+        "SELECT r.codReserva, r.fechaReserva, r.estadoReserva, r.cantidadAsientos,
                 v.origenVuelo, v.destinoVuelo, v.fechaSalidaVuelo,
                 v.horaSalidaVuelo, r.precioReserva, a.nombreAerolinea,
                 TIMESTAMPDIFF(
@@ -46,6 +46,7 @@ try {
         $codReserva,
         $fechaReserva,
         $estadoReserva,
+        $cantidadAsientos,
         $origenVuelo,
         $destinoVuelo,
         $fechaSalidaVuelo,
@@ -60,6 +61,7 @@ try {
             'codReserva' => $codReserva,
             'fechaReserva' => $fechaReserva,
             'estadoReserva' => $estadoReserva,
+            'cantidadAsientos' => $cantidadAsientos,
             'origenVuelo' => $origenVuelo,
             'destinoVuelo' => $destinoVuelo,
             'fechaSalidaVuelo' => $fechaSalidaVuelo,
@@ -107,7 +109,7 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
             <section class="historial-compras-vacio" aria-live="polite">
                 <h2>Todavía no tenés compras confirmadas</h2>
                 <p>Cuando confirmes la compra de un vuelo, vas a poder consultarlo acá.</p>
-                <a class="historial-compras-enlace" href="/Paginas/Info/vuelos.php">Ver vuelos disponibles</a>
+                <a class="historial-compras-enlace" href="/Paginas/info/vuelos.php">Ver vuelos disponibles</a>
             </section>
         <?php else: ?>
             <div class="historial-compras-tabla-contenedor">
@@ -129,7 +131,7 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
                             <tr>
                                 <td>#<?= (int) $compra['codReserva'] ?></td>
                                 <td><?= $escapar($formatearFecha((string) $compra['fechaReserva'])) ?></td>
-                                <td><?= $escapar((string) $compra['origenVuelo']) ?> → <?= $escapar((string) $compra['destinoVuelo']) ?></td>
+                                <td><?= $escapar((string) $compra['origenVuelo']) ?> → <?= $escapar((string) $compra['destinoVuelo']) ?> (<?= (int) $compra['cantidadAsientos'] ?> asientos)</td>
                                 <td><?= $escapar((string) $compra['nombreAerolinea']) ?></td>
                                 <td>
                                     <?= $escapar($formatearFecha((string) $compra['fechaSalidaVuelo'])) ?>
