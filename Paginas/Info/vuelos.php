@@ -8,7 +8,7 @@ $destinos = [];
 $totalVuelos = 0;
 $paginaSolicitada = filter_var($_GET['pagina'] ?? 1, FILTER_VALIDATE_INT);
 $pagina = max(1, $paginaSolicitada === false ? 1 : $paginaSolicitada);
-$elementosPorPagina = 7;
+$elementosPorPagina = 4;
 $fechaSalida = is_string($_GET['fecha_salida'] ?? '') ? trim($_GET['fecha_salida'] ?? '') : '';
 $origen = is_string($_GET['origen'] ?? '') ? trim($_GET['origen'] ?? '') : '';
 $destino = is_string($_GET['destino'] ?? '') ? trim($_GET['destino'] ?? '') : '';
