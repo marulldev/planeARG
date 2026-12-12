@@ -102,7 +102,7 @@ $formatearFecha = static fn(string $fecha): string => (
                                 <p>Sin fecha de expiración</p>
                             <?php endif; ?>
                         </div>
-                        <p class="novedad-publica-texto"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
+                        <p class="novedad-publica-texto" tabindex="0"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
                     </article>
                     </li>
                 <?php endforeach; ?>

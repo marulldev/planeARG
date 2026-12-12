@@ -3821,6 +3821,13 @@ a {
     overflow-wrap: anywhere;
 }
 
+.novedad-publica-texto:focus,
+.novedad-publica-texto:focus-visible {
+    border-radius: 6px;
+    outline: 3px solid #72d5f4;
+    outline-offset: 4px;
+}
+
 .novedad-publica-codigo {
     color: #0d5aa8;
     font-size: 0.82rem;

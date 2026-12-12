@@ -181,7 +181,7 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                                         <?= $escapar((new DateTimeImmutable((string) $novedad['fechaPublicacionNovedad'], $zonaHoraria))->format('d/m/Y')) ?>
                                     </time>
                                 </p>
-                                <p class="novedad-publica-texto"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
+                                <p class="novedad-publica-texto" tabindex="0"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
                                 <span class="novedad-publica-codigo">Novedad #<?= (int) $novedad['codNovedad'] ?></span>
                             </article>
                         <?php endforeach; ?>
