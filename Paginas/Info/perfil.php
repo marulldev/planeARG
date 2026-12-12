@@ -34,8 +34,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $erroresPerfil[] = 'Ingresá un correo electrónico válido de hasta 100 caracteres.';
         }
 
-        if (strlen($telefonoEnviado) > 20) {
-            $erroresPerfil[] = 'El teléfono no puede superar los 20 caracteres.';
+        if (strlen($telefonoEnviado) > 15) {
+            $erroresPerfil[] = 'El teléfono no puede superar los 15 caracteres.';
         }
 
         if ($nuevaContrasena !== '' || $confirmarContrasena !== '') {
