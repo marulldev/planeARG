@@ -96,8 +96,8 @@ try {
         $pagina = min($pagina, $totalPaginas);
         $consultaVentas = $conexion->prepare(
             "SELECT r.codReserva, r.codUsuario, u.nombreUsuario, r.fechaReserva,
-                    v.codAerolinea, a.nombreAerolinea, v.codVuelo, r.precioReserva AS precioVuelo,
-                    r.estadoReserva
+                    v.codAerolinea, a.nombreAerolinea, v.codVuelo, r.cantidadAsientos,
+                    r.precioReserva AS precioVuelo, r.estadoReserva
              FROM reservas AS r
              INNER JOIN usuarios AS u ON u.codUsuario = r.codUsuario
              INNER JOIN vuelos AS v ON v.codVuelo = r.codVuelo
@@ -248,6 +248,7 @@ foreach ($aerolineas as $aerolinea) {
                             <div class="reporte-ventas-datos">
                                 <p><span>Aerolínea:</span> <?= $escapar((string) $venta['nombreAerolinea']) ?> (<?= (int) $venta['codAerolinea'] ?>)</p>
                                 <p><span>Código vuelo:</span> <?= (int) $venta['codVuelo'] ?></p>
+                                <p><span>Asientos:</span> <?= (int) $venta['cantidadAsientos'] ?></p>
                                 <p><span>Precio:</span> $ <?= number_format((float) $venta['precioVuelo'], 2, ',', '.') ?>
                                     <span class="reporte-ventas-estado">Estado: <?= $escapar((string) $venta['estadoReserva']) ?></span>
                                 </p>

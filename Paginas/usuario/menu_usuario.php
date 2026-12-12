@@ -37,12 +37,6 @@ if (($_SESSION['tipoUsuario'] ?? '') !== 'usuario') {
                 </span>
                 <span>Consultar vuelos</span>
             </a>
-            <a class="accion-admin" href="/Paginas/usuario/reservar_vuelo.php">
-                <span class="icono-admin icono-promocion" aria-hidden="true">
-                    <img src="/publico/icon/airplane-svgrepo-com.svg" alt="">
-                </span>
-                <span>Reservar un vuelo</span>
-            </a>
             <a class="accion-admin" href="/Paginas/usuario/gestion_reservas.php">
                 <span class="icono-admin icono-reservas" aria-hidden="true">
                     <img src="/publico/icon/user-identity-svgrepo-com.svg" alt="">

@@ -109,7 +109,7 @@ try {
         $consultaVentas = $conexion->prepare(
             "SELECT r.codReserva, r.codUsuario, u.nombreUsuario, r.fechaReserva,
                     v.codVuelo, v.origenVuelo, v.destinoVuelo, v.fechaSalidaVuelo,
-                    v.horaSalidaVuelo, r.precioReserva
+                    v.horaSalidaVuelo, r.cantidadAsientos, r.precioReserva
              FROM reservas AS r
              INNER JOIN usuarios AS u ON u.codUsuario = r.codUsuario
              INNER JOIN vuelos AS v ON v.codVuelo = r.codVuelo
@@ -155,6 +155,7 @@ try {
             $destinoVuelo,
             $fechaSalidaVuelo,
             $horaSalidaVuelo,
+            $cantidadAsientos,
             $precioReserva
         );
 
@@ -169,6 +170,7 @@ try {
                 'destinoVuelo' => $destinoVuelo,
                 'fechaSalidaVuelo' => $fechaSalidaVuelo,
                 'horaSalidaVuelo' => $horaSalidaVuelo,
+                'cantidadAsientos' => $cantidadAsientos,
                 'precioReserva' => $precioReserva,
             ];
         }
@@ -273,6 +275,7 @@ $urlImpresion = '?' . http_build_query($parametrosFiltro + ['imprimir' => 1]);
                             <div class="reporte-ventas-datos">
                                 <p><span>Vuelo:</span> #<?= (int) $venta['codVuelo'] ?> · <?= $escapar((string) $venta['origenVuelo']) ?> → <?= $escapar((string) $venta['destinoVuelo']) ?></p>
                                 <p><span>Salida:</span> <?= $escapar(date('d/m/Y', strtotime((string) $venta['fechaSalidaVuelo']))) ?> · <?= $escapar(substr((string) $venta['horaSalidaVuelo'], 0, 5)) ?></p>
+                                <p><span>Asientos:</span> <?= (int) $venta['cantidadAsientos'] ?></p>
                                 <p><span>Importe:</span> $ <?= number_format((float) $venta['precioReserva'], 2, ',', '.') ?> <span class="reporte-ventas-estado">Confirmada</span></p>
                             </div>
                         </article>
