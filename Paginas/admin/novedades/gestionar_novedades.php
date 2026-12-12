@@ -157,13 +157,14 @@ $formatearFecha = static function (?string $fecha): string {
 				</div>
 			<?php elseif ($novedades !== []): ?>
 				<?php foreach ($novedades as $novedad): ?>
-					<article class="fila-novedad">
+					<article class="fila-novedad" aria-labelledby="titulo-novedad-admin-<?= (int) $novedad['codNovedad'] ?>">
 						<div class="fechas-novedad">
 							<p>Publicación <time datetime="<?= $escapar($novedad['fechaPublicacionNovedad']) ?>"><?= $escapar($formatearFecha($novedad['fechaPublicacionNovedad'])) ?></time></p>
 							<p>Expiración <time datetime="<?= $escapar($novedad['fechaExpiracionNovedad'] ?? '') ?>"><?= $escapar($formatearFecha($novedad['fechaExpiracionNovedad'])) ?></time></p>
 						</div>
 						<div class="contenido-novedad">
-							<img class="imagen-contenido imagen-contenido-admin" src="<?= $escapar($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png') ?>" alt="Imagen de novedad <?= (int) $novedad['codNovedad'] ?>">
+							<h2 class="titulo-novedad-admin" id="titulo-novedad-admin-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
+							<img class="imagen-contenido imagen-contenido-admin" src="<?= $escapar($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png') ?>" alt="Imagen ilustrativa de la novedad <?= (int) $novedad['codNovedad'] ?>">
 							<p><?= nl2br($escapar($novedad['textoNovedad'])) ?></p>
 							<span>Código #<?= (int) $novedad['codNovedad'] ?></span>
 						</div>
