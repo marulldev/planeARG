@@ -78,10 +78,12 @@ $formatearFecha = static fn(string $fecha): string => (
             </section>
         <?php else: ?>
             <section class="novedades-publicas-lista" aria-label="Novedades vigentes">
+                <ol class="novedades-publicas-items">
                 <?php foreach ($novedades as $novedad): ?>
-                    <article class="novedad-publica" aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">
+                    <li>
+                    <article class="novedad-publica">
                         <h2 class="novedad-publica-titulo" id="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
-                        <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="Imagen ilustrativa de la novedad <?= (int) $novedad['codNovedad'] ?>">
+                        <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="">
                         <div class="novedad-publica-fechas">
                             <p>
                                 Publicada el
@@ -101,9 +103,10 @@ $formatearFecha = static fn(string $fecha): string => (
                             <?php endif; ?>
                         </div>
                         <p class="novedad-publica-texto"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
-                        <span class="novedad-publica-codigo">Novedad #<?= (int) $novedad['codNovedad'] ?></span>
                     </article>
+                    </li>
                 <?php endforeach; ?>
+                </ol>
             </section>
         <?php endif; ?>
 
