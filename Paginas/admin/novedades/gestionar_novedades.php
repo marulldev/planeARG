@@ -157,7 +157,7 @@ $formatearFecha = static function (?string $fecha): string {
 				</div>
 			<?php elseif ($novedades !== []): ?>
 				<?php foreach ($novedades as $novedad): ?>
-					<article class="fila-novedad" aria-labelledby="titulo-novedad-admin-<?= (int) $novedad['codNovedad'] ?>">
+					<article class="fila-novedad" tabindex="0" aria-labelledby="titulo-novedad-admin-<?= (int) $novedad['codNovedad'] ?>">
 						<div class="fechas-novedad">
 							<p>Publicación <time datetime="<?= $escapar($novedad['fechaPublicacionNovedad']) ?>"><?= $escapar($formatearFecha($novedad['fechaPublicacionNovedad'])) ?></time></p>
 							<p>Expiración <time datetime="<?= $escapar($novedad['fechaExpiracionNovedad'] ?? '') ?>"><?= $escapar($formatearFecha($novedad['fechaExpiracionNovedad'])) ?></time></p>
