@@ -19,6 +19,11 @@ if (($_SESSION['tipoUsuario'] ?? '') !== 'usuario') {
 }
 
 $codUsuario = (int) $_SESSION['codUsuario'];
+$codVueloEntrada = $_GET['codVuelo'] ?? null;
+$codVueloRecibido = filter_var($codVueloEntrada, FILTER_VALIDATE_INT);
+$codVueloSeleccionado = $codVueloRecibido !== false && $codVueloRecibido !== null && $codVueloRecibido > 0
+    ? $codVueloRecibido
+    : 0;
 $mensajeReserva = '';
 $tipoMensajeReserva = 'exito';
 
@@ -38,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'tipo' => 'error',
             'texto' => 'La sesión venció. Recargá la página e intentá nuevamente.',
         ];
-    } elseif (!in_array($accion, ['reservar', 'pagar'], true)) {
+    } elseif ($accion !== 'reservar') {
         $_SESSION['mensaje_reserva'] = [
             'tipo' => 'error',
             'texto' => 'La acción solicitada no es válida.',
@@ -53,6 +58,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 if ($codVuelo === false || $codVuelo === null || $codVuelo < 1) {
                     throw new DomainException('Seleccioná un vuelo válido.');
                 }
+                $cantidadAsientos = filter_var($_POST['cantidadAsientos'] ?? null, FILTER_VALIDATE_INT);
+                if ($cantidadAsientos === false || $cantidadAsientos === null || $cantidadAsientos < 1) {
+                    throw new DomainException('Seleccioná una cantidad de asientos válida.');
+                }
+                $codVueloSeleccionado = $codVuelo;
 
                 $consultaVuelo = $conexion->prepare(
                     "SELECT v.fechaSalidaVuelo, v.horaSalidaVuelo, v.asientosDisponibles,
@@ -83,16 +93,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     throw new DomainException('No se pueden reservar vuelos que ya salieron.');
                 }
 
-                if ((int) $asientosDisponibles < 1) {
-                    throw new DomainException('No quedan asientos disponibles para ese vuelo.');
+                if ((int) $asientosDisponibles < $cantidadAsientos) {
+                    throw new DomainException('No hay suficientes asientos disponibles para esa cantidad.');
                 }
 
                 $actualizarAsientos = $conexion->prepare(
                     'UPDATE vuelos
-                     SET asientosDisponibles = asientosDisponibles - 1
-                     WHERE codVuelo = ? AND asientosDisponibles > 0'
+                     SET asientosDisponibles = asientosDisponibles - ?
+                     WHERE codVuelo = ? AND asientosDisponibles >= ?'
                 );
-                $actualizarAsientos->bind_param('i', $codVuelo);
+                $actualizarAsientos->bind_param('iii', $cantidadAsientos, $codVuelo, $cantidadAsientos);
                 $actualizarAsientos->execute();
                 $asientoReservado = $actualizarAsientos->affected_rows === 1;
                 $actualizarAsientos->close();
@@ -102,11 +112,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 }
 
                 $crearReserva = $conexion->prepare(
-                    "INSERT INTO reservas (codUsuario, codVuelo, fechaReserva, precioReserva, estadoReserva)
-                     VALUES (?, ?, CURRENT_DATE, ?, 'pendiente de pago')"
+                    "INSERT INTO reservas (codUsuario, codVuelo, cantidadAsientos, fechaReserva, precioReserva, estadoReserva)
+                     VALUES (?, ?, ?, CURRENT_DATE, ?, 'pendiente de pago')"
                 );
-                $precioReserva = (float) $precioReserva;
-                $crearReserva->bind_param('iid', $codUsuario, $codVuelo, $precioReserva);
+                $precioReserva = round((float) $precioReserva * $cantidadAsientos, 2);
+                $crearReserva->bind_param('iiid', $codUsuario, $codVuelo, $cantidadAsientos, $precioReserva);
                 $crearReserva->execute();
                 $crearReserva->close();
 
@@ -114,31 +124,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $_SESSION['mensaje_reserva'] = [
                     'tipo' => 'exito',
                     'texto' => 'La reserva quedó pendiente de pago. El asiento se mantendrá reservado hasta que confirmes el pago o canceles la reserva.',
-                ];
-            } else {
-                $codReserva = filter_var($_POST['codReserva'] ?? null, FILTER_VALIDATE_INT);
-                if ($codReserva === false || $codReserva === null || $codReserva < 1) {
-                    throw new DomainException('La reserva seleccionada no es válida.');
-                }
-
-                $actualizarReserva = $conexion->prepare(
-                    "UPDATE reservas
-                     SET estadoReserva = 'confirmada'
-                     WHERE codReserva = ? AND codUsuario = ? AND estadoReserva = 'pendiente de pago'"
-                );
-                $actualizarReserva->bind_param('ii', $codReserva, $codUsuario);
-                $actualizarReserva->execute();
-                $reservaActualizada = $actualizarReserva->affected_rows === 1;
-                $actualizarReserva->close();
-
-                if (!$reservaActualizada) {
-                    throw new DomainException('La reserva no existe, no te pertenece o ya no está pendiente de pago.');
-                }
-
-                $conexion->commit();
-                $_SESSION['mensaje_reserva'] = [
-                    'tipo' => 'exito',
-                    'texto' => 'Pago de demostración realizado. La reserva quedó confirmada.',
                 ];
             }
         } catch (DomainException $error) {
@@ -165,12 +150,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
     }
 
-    header('Location: /Paginas/usuario/reservar_vuelo.php');
+    header($codVueloSeleccionado > 0
+        ? 'Location: /Paginas/usuario/reservar_vuelo.php?codVuelo=' . $codVueloSeleccionado
+        : 'Location: /Paginas/info/vuelos.php');
     exit;
 }
 
 $vuelosDisponibles = [];
-$reservasPendientes = [];
 $errorCarga = '';
 $conexion = null;
 
@@ -192,10 +178,12 @@ try {
                  AND p2.estadoPromocion = \'aprobada\'
                  AND (p2.fechaExpiracionPromocion IS NULL OR p2.fechaExpiracionPromocion >= CURRENT_DATE)
            )
-         WHERE TIMESTAMP(v.fechaSalidaVuelo, v.horaSalidaVuelo) > NOW()
+                 WHERE v.codVuelo = ?
+                     AND TIMESTAMP(v.fechaSalidaVuelo, v.horaSalidaVuelo) > NOW()
            AND v.asientosDisponibles > 0
          ORDER BY v.fechaSalidaVuelo, v.horaSalidaVuelo'
     );
+    $consultaVuelos->bind_param('i', $codVueloSeleccionado);
     $consultaVuelos->execute();
     $consultaVuelos->bind_result(
         $codVuelo,
@@ -226,44 +214,9 @@ try {
     }
     $consultaVuelos->close();
 
-    $consultaReservas = $conexion->prepare(
-        "SELECT r.codReserva, r.fechaReserva, v.origenVuelo, v.destinoVuelo,
-                v.fechaSalidaVuelo, v.horaSalidaVuelo, r.precioReserva, a.nombreAerolinea
-         FROM reservas AS r
-         INNER JOIN vuelos AS v ON v.codVuelo = r.codVuelo
-         INNER JOIN aerolineas AS a ON a.codAerolinea = v.codAerolinea
-         WHERE r.codUsuario = ? AND r.estadoReserva = 'pendiente de pago'
-         ORDER BY r.fechaReserva DESC, r.codReserva DESC"
-    );
-    $consultaReservas->bind_param('i', $codUsuario);
-    $consultaReservas->execute();
-    $consultaReservas->bind_result(
-        $codReserva,
-        $fechaReserva,
-        $origenReservado,
-        $destinoReservado,
-        $fechaSalidaReservada,
-        $horaSalidaReservada,
-        $precioReservado,
-        $aerolineaReservada
-    );
-
-    while ($consultaReservas->fetch()) {
-        $reservasPendientes[] = [
-            'codReserva' => $codReserva,
-            'fechaReserva' => $fechaReserva,
-            'origenVuelo' => $origenReservado,
-            'destinoVuelo' => $destinoReservado,
-            'fechaSalidaVuelo' => $fechaSalidaReservada,
-            'horaSalidaVuelo' => $horaSalidaReservada,
-            'precioVuelo' => $precioReservado,
-            'nombreAerolinea' => $aerolineaReservada,
-        ];
-    }
-    $consultaReservas->close();
 } catch (mysqli_sql_exception $error) {
-    error_log('Error al cargar vuelos y reservas pendientes: ' . $error->getMessage());
-    $errorCarga = 'No se pudieron cargar los vuelos y las reservas. Intentá nuevamente más tarde.';
+    error_log('Error al cargar el vuelo seleccionado: ' . $error->getMessage());
+    $errorCarga = 'No se pudo cargar el vuelo seleccionado. Intentá nuevamente más tarde.';
 } finally {
     if ($conexion instanceof mysqli) {
         $conexion->close();
@@ -300,40 +253,12 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
         <?php if ($errorCarga !== ''): ?>
             <p class="mensaje-autenticacion" role="alert"><?= $escapar($errorCarga) ?></p>
         <?php else: ?>
-            <?php if ($reservasPendientes !== []): ?>
-                <section class="reservas-pendientes" aria-labelledby="titulo-pendientes">
-                    <h2 id="titulo-pendientes">Tus reservas pendientes de pago</h2>
-                    <p class="aviso-pago-demostracion">Demostración: el botón “Pagar” confirma la reserva, pero no realiza un cobro real.</p>
-                    <div class="reservas-pendientes-lista">
-                        <?php foreach ($reservasPendientes as $reserva): ?>
-                            <article class="reserva-pendiente">
-                                <div>
-                                    <h3><?= $escapar((string) $reserva['origenVuelo']) ?> → <?= $escapar((string) $reserva['destinoVuelo']) ?></h3>
-                                    <p>Reserva #<?= (int) $reserva['codReserva'] ?> · <?= $escapar((string) $reserva['nombreAerolinea']) ?></p>
-                                    <p>Salida: <?= $escapar($formatearFecha((string) $reserva['fechaSalidaVuelo'])) ?> · <?= $escapar(substr((string) $reserva['horaSalidaVuelo'], 0, 5)) ?></p>
-                                    <p>Precio reservado: $ <?= number_format((float) $reserva['precioVuelo'], 2, ',', '.') ?></p>
-                                </div>
-                                <div class="reserva-pendiente-acciones">
-                                    <form method="post">
-                                        <input type="hidden" name="csrf_token" value="<?= $escapar((string) $_SESSION['csrf_auth']) ?>">
-                                        <input type="hidden" name="accion" value="pagar">
-                                        <input type="hidden" name="codReserva" value="<?= (int) $reserva['codReserva'] ?>">
-                                        <button class="boton-reserva boton-pagar" type="submit">Pagar (demostración)</button>
-                                    </form>
-                                    <a class="enlace-gestion-reservas" href="/Paginas/usuario/gestion_reservas.php">Gestionar o cancelar</a>
-                                </div>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endif; ?>
-
             <section class="vuelos-para-reservar" aria-labelledby="titulo-vuelos-reservar">
-                <h2 id="titulo-vuelos-reservar">Vuelos disponibles</h2>
+                <h2 id="titulo-vuelos-reservar">Vuelo seleccionado</h2>
                 <?php if ($vuelosDisponibles === []): ?>
                     <div class="vuelos-reserva-vacio">
-                        <p>No hay vuelos futuros con asientos disponibles en este momento.</p>
-                        <a href="/Paginas/Info/vuelos.php">Consultar información de vuelos</a>
+                        <p>No seleccionaste un vuelo o ya no está disponible. Elegí uno desde la consulta de vuelos.</p>
+                        <a href="/Paginas/info/vuelos.php">Consultar información de vuelos</a>
                     </div>
                 <?php else: ?>
                     <div class="vuelos-reserva-lista">
@@ -352,10 +277,13 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
                                     <?php else: ?>
                                         <p>$ <?= number_format((float) $vuelo['precioVuelo'], 2, ',', '.') ?></p>
                                     <?php endif; ?>
-                                    <form method="post">
+                                    <form method="post" class="formulario-reserva-vuelo">
                                         <input type="hidden" name="csrf_token" value="<?= $escapar((string) $_SESSION['csrf_auth']) ?>">
                                         <input type="hidden" name="accion" value="reservar">
                                         <input type="hidden" name="codVuelo" value="<?= (int) $vuelo['codVuelo'] ?>">
+                                        <label for="cantidad-asientos">Cantidad de asientos</label>
+                                        <input id="cantidad-asientos" name="cantidadAsientos" type="number" min="1" max="<?= (int) $vuelo['asientosDisponibles'] ?>" value="1" required>
+                                        <p>Precio total: <output data-precio-unitario="<?= (float) $vuelo['precioVuelo'] ?>">$ <?= number_format((float) $vuelo['precioVuelo'], 2, ',', '.') ?></output></p>
                                         <button class="boton-reserva boton-pagar" type="submit">Reservar</button>
                                     </form>
                                 </div>
@@ -368,5 +296,20 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
     </main>
 
     <?php include __DIR__ . '/../plantilla/pie_pagina.php'; ?>
+    <script>
+        const cantidadAsientos = document.querySelector('#cantidad-asientos');
+        const totalReserva = document.querySelector('[data-precio-unitario]');
+        if (cantidadAsientos && totalReserva) {
+            const precioUnitario = Number(totalReserva.dataset.precioUnitario);
+            const actualizarTotal = () => {
+                const total = precioUnitario * Number(cantidadAsientos.value || 1);
+                totalReserva.textContent = '$ ' + new Intl.NumberFormat('es-AR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(total);
+            };
+            cantidadAsientos.addEventListener('input', actualizarTotal);
+        }
+    </script>
 </body>
 </html>

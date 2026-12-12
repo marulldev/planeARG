@@ -900,6 +900,31 @@ a {
     font-weight: 700;
 }
 
+.formulario-reserva-vuelo {
+    display: grid;
+    justify-items: end;
+    gap: 8px;
+}
+
+.formulario-reserva-vuelo label {
+    color: #40546a;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.formulario-reserva-vuelo input {
+    width: 110px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #bdcbd8;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.formulario-reserva-vuelo p {
+    margin: 0;
+}
+
 .vuelos-reserva-vacio {
     display: block;
 }
@@ -1290,6 +1315,14 @@ a {
 
     .vuelo-reserva-compra {
         text-align: left;
+    }
+
+    .formulario-reserva-vuelo {
+        justify-items: stretch;
+    }
+
+    .formulario-reserva-vuelo input {
+        width: 100%;
     }
 
     .portada-inicio {
