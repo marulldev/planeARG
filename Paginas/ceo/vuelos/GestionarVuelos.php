@@ -93,19 +93,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $conexion->begin_transaction();
             $transaccionIniciada = true;
             $consultaVuelo = $conexion->prepare(
-                'SELECT codVuelo
+                'SELECT codVuelo,
+                        TIMESTAMPDIFF(SECOND, NOW(), TIMESTAMP(fechaSalidaVuelo, horaSalidaVuelo)) AS segundosHastaSalida
                  FROM vuelos
                  WHERE codVuelo = ? AND codAerolinea = ?
                  FOR UPDATE'
             );
             $consultaVuelo->bind_param('ii', $idVuelo, $codAerolinea);
             $consultaVuelo->execute();
-            $consultaVuelo->bind_result($codVueloEncontrado);
+            $consultaVuelo->bind_result($codVueloEncontrado, $segundosHastaSalidaVuelo);
             $vueloEncontrado = $consultaVuelo->fetch();
             $consultaVuelo->close();
 
             if (!$vueloEncontrado) {
                 throw new DomainException('El vuelo no existe o no pertenece a tu aerolínea.');
+            }
+            if ((int) $segundosHastaSalidaVuelo < 0) {
+                throw new DomainException('No se puede eliminar un vuelo que ya fue concretado.');
             }
 
             $consultaReservas = $conexion->prepare(
@@ -213,19 +217,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
             if ($esEdicion) {
                 $bloquearVuelo = $conexion->prepare(
-                    'SELECT codVuelo
+                    'SELECT codVuelo,
+                            TIMESTAMPDIFF(SECOND, NOW(), TIMESTAMP(fechaSalidaVuelo, horaSalidaVuelo)) AS segundosHastaSalida
                      FROM vuelos
                      WHERE codVuelo = ? AND codAerolinea = ?
                      FOR UPDATE'
                 );
                 $bloquearVuelo->bind_param('ii', $idVuelo, $codAerolinea);
                 $bloquearVuelo->execute();
-                $bloquearVuelo->bind_result($codVueloEncontrado);
+                $bloquearVuelo->bind_result($codVueloEncontrado, $segundosHastaSalidaVuelo);
                 $vueloEncontrado = $bloquearVuelo->fetch();
                 $bloquearVuelo->close();
 
                 if (!$vueloEncontrado) {
                     throw new DomainException('El vuelo no existe o no pertenece a tu aerolínea.');
+                }
+                if ((int) $segundosHastaSalidaVuelo < 0) {
+                    throw new DomainException('No se puede modificar un vuelo que ya fue concretado.');
                 }
 
                 $consultaReservas = $conexion->prepare(
@@ -360,7 +368,12 @@ try {
         $consultaVuelos = $conexion->prepare(
             'SELECT v.codVuelo, v.origenVuelo, v.destinoVuelo, v.fechaSalidaVuelo,
                     v.horaSalidaVuelo, v.precioVuelo, v.asientosDisponibles, v.capacidadTotal,
-                    (SELECT COUNT(*) FROM reservas AS r WHERE r.codVuelo = v.codVuelo) AS cantidadReservas
+                    (SELECT COUNT(*) FROM reservas AS r WHERE r.codVuelo = v.codVuelo) AS cantidadReservas,
+                    TIMESTAMPDIFF(
+                        SECOND,
+                        NOW(),
+                        TIMESTAMP(v.fechaSalidaVuelo, v.horaSalidaVuelo)
+                    ) AS segundosHastaSalida
              FROM vuelos AS v
              WHERE v.codAerolinea = ?
              ORDER BY v.fechaSalidaVuelo DESC, v.horaSalidaVuelo DESC, v.codVuelo DESC'
@@ -376,7 +389,8 @@ try {
             $precioVuelo,
             $asientosDisponibles,
             $capacidadTotalVuelo,
-            $cantidadReservas
+            $cantidadReservas,
+            $segundosHastaSalida
         );
 
         while ($consultaVuelos->fetch()) {
@@ -390,6 +404,7 @@ try {
                 'asientosDisponibles' => $asientosDisponibles,
                 'capacidadTotal' => $capacidadTotalVuelo,
                 'cantidadReservas' => (int) $cantidadReservas,
+                'concretado' => (int) $segundosHastaSalida < 0,
             ];
         }
         $consultaVuelos->close();
@@ -565,12 +580,17 @@ $urlCancelarEdicion = '/Paginas/ceo/vuelos/GestionarVuelos.php';
                                     <h3><?= $escapar((string) $vuelo['origenVuelo']) ?> <span aria-hidden="true">→</span> <?= $escapar((string) $vuelo['destinoVuelo']) ?></h3>
                                     <p>Salida: <?= $escapar(date('d/m/Y', strtotime((string) $vuelo['fechaSalidaVuelo']))) ?> · <?= $escapar(substr((string) $vuelo['horaSalidaVuelo'], 0, 5)) ?></p>
                                     <p>Precio: $ <?= number_format((float) $vuelo['precioVuelo'], 2, ',', '.') ?> · Asientos disponibles: <?= (int) $vuelo['asientosDisponibles'] ?> / <?= (int) $vuelo['capacidadTotal'] ?> totales</p>
+                                    <?php if ($vuelo['concretado']): ?>
+                                        <p class="vuelo-gestion-concretado">Concretado</p>
+                                    <?php endif; ?>
                                     <?php if ($vuelo['cantidadReservas'] > 0): ?>
                                         <p class="vuelo-gestion-reservado"><?= (int) $vuelo['cantidadReservas'] ?> <?= $vuelo['cantidadReservas'] === 1 ? 'reserva asociada' : 'reservas asociadas' ?>; no se puede editar ni eliminar.</p>
                                     <?php endif; ?>
                                 </div>
                                 <div class="acciones-vuelo-gestion">
-                                    <?php if ($vuelo['cantidadReservas'] === 0): ?>
+                                    <?php if ($vuelo['concretado']): ?>
+                                        <span class="vuelo-gestion-protegido">Vuelo concretado</span>
+                                    <?php elseif ($vuelo['cantidadReservas'] === 0): ?>
                                         <a class="enlace-editar-vuelo" href="?editar=<?= (int) $vuelo['codVuelo'] ?>">Editar</a>
                                         <form method="post" onsubmit="return confirm('¿Querés eliminar este vuelo?');">
                                             <input type="hidden" name="csrf_token" value="<?= $escapar($csrfToken) ?>">

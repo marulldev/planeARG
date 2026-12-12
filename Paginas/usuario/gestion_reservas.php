@@ -172,6 +172,8 @@ try {
             'horaSalidaVuelo' => $horaSalidaVuelo,
             'precioVuelo' => $precioReserva,
             'nombreAerolinea' => $nombreAerolinea,
+            'concretado' => $estadoReserva === 'confirmada'
+                && (int) $segundosHastaSalida < 0,
             'cancelable' => in_array($estadoReserva, ['pendiente de pago', 'confirmada'], true)
                 && (int) $segundosHastaSalida >= 72 * 60 * 60,
         ];
@@ -234,8 +236,8 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
                             <p><strong>Precio:</strong> $ <?= number_format((float) $reserva['precioVuelo'], 2, ',', '.') ?></p>
                         </div>
                         <div class="gestion-reserva-estado-acciones">
-                            <span class="gestion-reserva-estado estado-<?= $reserva['estadoReserva'] === 'confirmada' ? 'confirmada' : ($reserva['estadoReserva'] === 'cancelada' ? 'cancelada' : 'pendiente') ?>">
-                                <?= $escapar((string) $reserva['estadoReserva']) ?>
+                            <span class="gestion-reserva-estado estado-<?= $reserva['concretado'] ? 'concretada' : ($reserva['estadoReserva'] === 'confirmada' ? 'confirmada' : ($reserva['estadoReserva'] === 'cancelada' ? 'cancelada' : 'pendiente')) ?>">
+                                <?= $escapar($reserva['concretado'] ? 'concretado' : (string) $reserva['estadoReserva']) ?>
                             </span>
                             <?php if ($reserva['cancelable']): ?>
                                 <form method="post">

@@ -27,7 +27,12 @@ try {
     $consulta = $conexion->prepare(
         "SELECT r.codReserva, r.fechaReserva, r.estadoReserva,
                 v.origenVuelo, v.destinoVuelo, v.fechaSalidaVuelo,
-                v.horaSalidaVuelo, r.precioReserva, a.nombreAerolinea
+                v.horaSalidaVuelo, r.precioReserva, a.nombreAerolinea,
+                TIMESTAMPDIFF(
+                    SECOND,
+                    NOW(),
+                    TIMESTAMP(v.fechaSalidaVuelo, v.horaSalidaVuelo)
+                ) AS segundosHastaSalida
          FROM reservas AS r
          INNER JOIN vuelos AS v ON v.codVuelo = r.codVuelo
          INNER JOIN aerolineas AS a ON a.codAerolinea = v.codAerolinea
@@ -46,7 +51,8 @@ try {
         $fechaSalidaVuelo,
         $horaSalidaVuelo,
         $precioVuelo,
-        $nombreAerolinea
+        $nombreAerolinea,
+        $segundosHastaSalida
     );
 
     while ($consulta->fetch()) {
@@ -60,6 +66,7 @@ try {
             'horaSalidaVuelo' => $horaSalidaVuelo,
             'precioVuelo' => $precioVuelo,
             'nombreAerolinea' => $nombreAerolinea,
+            'concretado' => (int) $segundosHastaSalida < 0,
         ];
     }
 
@@ -129,7 +136,11 @@ $formatearFecha = static fn(string $fecha): string => date('d/m/Y', strtotime($f
                                     <?= $escapar(substr((string) $compra['horaSalidaVuelo'], 0, 5)) ?>
                                 </td>
                                 <td>$ <?= number_format((float) $compra['precioVuelo'], 2, ',', '.') ?></td>
-                                <td><span class="historial-compras-estado"><?= $escapar((string) $compra['estadoReserva']) ?></span></td>
+                                <td>
+                                    <span class="historial-compras-estado estado-concretado">
+                                        <?= $escapar($compra['concretado'] ? 'Concretado' : (string) $compra['estadoReserva']) ?>
+                                    </span>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
