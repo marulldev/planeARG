@@ -79,8 +79,9 @@ $formatearFecha = static fn(string $fecha): string => (
         <?php else: ?>
             <section class="novedades-publicas-lista" aria-label="Novedades vigentes">
                 <?php foreach ($novedades as $novedad): ?>
-                    <article class="novedad-publica">
-                        <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="Imagen de novedad <?= (int) $novedad['codNovedad'] ?>">
+                    <article class="novedad-publica" aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">
+                        <h2 class="novedad-publica-titulo" id="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
+                        <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="Imagen ilustrativa de la novedad <?= (int) $novedad['codNovedad'] ?>">
                         <div class="novedad-publica-fechas">
                             <p>
                                 Publicada el
