@@ -1,9 +1,8 @@
 <?php
 require_once __DIR__ . '/../../includes/conexion.php';
+require_once __DIR__ . '/../../includes/sesion.php';
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-	session_start();
-}
+requiereAdministrador();
 
 $_SESSION['token_aerolineas'] ??= bin2hex(random_bytes(32));
 $tokenAerolineas = $_SESSION['token_aerolineas'];
