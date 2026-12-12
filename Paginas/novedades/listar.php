@@ -81,7 +81,7 @@ $formatearFecha = static fn(string $fecha): string => (
                 <ol class="novedades-publicas-items">
                 <?php foreach ($novedades as $novedad): ?>
                     <li>
-                    <article class="novedad-publica">
+                    <article class="novedad-publica" tabindex="0" aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">
                         <h2 class="novedad-publica-titulo" id="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
                         <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="">
                         <div class="novedad-publica-fechas">

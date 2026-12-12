@@ -2393,6 +2393,12 @@ a {
     box-shadow: 0 4px 12px rgb(19 34 56 / 5%);
 }
 
+.fila-novedad:focus,
+.fila-novedad:focus-visible {
+    outline: 3px solid #72d5f4;
+    outline-offset: 4px;
+}
+
 .fechas-novedad {
     display: grid;
     gap: 12px;
@@ -3782,6 +3788,12 @@ a {
     border-radius: 12px;
     background: #ffffff;
     box-shadow: 0 8px 24px rgb(19 34 56 / 6%);
+}
+
+.novedad-publica:focus,
+.novedad-publica:focus-visible {
+    outline: 3px solid #72d5f4;
+    outline-offset: 4px;
 }
 
 .novedad-publica-fechas {

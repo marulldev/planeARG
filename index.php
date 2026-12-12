@@ -172,7 +172,7 @@ $escapar = static fn(string $valor): string => htmlspecialchars($valor, ENT_QUOT
                 <?php elseif ($novedades !== []): ?>
                     <div class="inicio-lista inicio-lista-novedades">
                         <?php foreach ($novedades as $novedad): ?>
-                            <article class="novedad-publica">
+                            <article class="novedad-publica" tabindex="0" aria-labelledby="titulo-novedad-inicio-<?= (int) $novedad['codNovedad'] ?>">
                                 <h3 class="novedad-publica-titulo" id="titulo-novedad-inicio-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h3>
                                 <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="">
                                 <p class="inicio-fecha">
