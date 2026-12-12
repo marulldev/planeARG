@@ -81,7 +81,9 @@ $formatearFecha = static fn(string $fecha): string => (
                 <ol class="novedades-publicas-items">
                 <?php foreach ($novedades as $novedad): ?>
                     <li>
-                    <article class="novedad-publica" tabindex="0" aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">
+                    <article class="novedad-publica" tabindex="0"
+                        aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>"
+                        aria-describedby="texto-novedad-<?= (int) $novedad['codNovedad'] ?>">
                         <h2 class="novedad-publica-titulo" id="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
                         <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="">
                         <div class="novedad-publica-fechas">
@@ -102,7 +104,7 @@ $formatearFecha = static fn(string $fecha): string => (
                                 <p>Sin fecha de expiración</p>
                             <?php endif; ?>
                         </div>
-                        <p class="novedad-publica-texto" tabindex="0"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
+                        <p class="novedad-publica-texto" id="texto-novedad-<?= (int) $novedad['codNovedad'] ?>"><?= nl2br($escapar((string) $novedad['textoNovedad'])) ?></p>
                     </article>
                     </li>
                 <?php endforeach; ?>
