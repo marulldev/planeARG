@@ -2416,6 +2416,12 @@ a {
     min-width: 0;
 }
 
+.titulo-novedad-admin {
+    margin: 0 0 10px;
+    color: #132238;
+    font-size: 1.05rem;
+}
+
 .contenido-novedad p {
     display: -webkit-box;
     margin: 0 0 10px;
@@ -3774,6 +3780,12 @@ a {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 24px;
+}
+
+.novedad-publica-titulo {
+    margin: 0 0 14px;
+    color: #132238;
+    font-size: 1.1rem;
 }
 
 .novedad-publica-fechas p {

@@ -71,8 +71,8 @@ try {
 
         $consulta = $conexion->prepare(
             "SELECT v.codVuelo, v.origenVuelo, v.destinoVuelo, v.fechaSalidaVuelo,
-                    v.horaSalidaVuelo, v.precioVuelo, p.descuentoPromocion,
-                    ROUND(v.precioVuelo * (100 - COALESCE(p.descuentoPromocion, 0)) / 100, 2) AS precioFinal,
+                    v.horaSalidaVuelo, v.precioVuelo AS precioOriginal, p.descuentoPromocion,
+                    ROUND(v.precioVuelo * (100 - COALESCE(p.descuentoPromocion, 0)) / 100, 2) AS precioConDescuento,
                     v.asientosDisponibles, a.nombreAerolinea
              FROM vuelos AS v
              INNER JOIN aerolineas AS a ON a.codAerolinea = v.codAerolinea
@@ -144,7 +144,7 @@ $urlPagina = static fn(int $numeroPagina): string => '?' . http_build_query($par
 
         <section class="vuelos-grupo" aria-labelledby="vuelos-lista-titulo">
             <h2 id="vuelos-lista-titulo">Próximas salidas</h2>
-            <form class="reporte-vuelos-filtros" method="get" action="/Paginas/info/vuelos.php">
+            <form class="reporte-vuelos-filtros" method="get" action="<?= $escapar($_SERVER['PHP_SELF'] ?? '') ?>">
                 <div class="reporte-vuelos-campo">
                     <label for="filtro-fecha-salida">Fecha de salida</label>
                     <input id="filtro-fecha-salida" name="fecha_salida" type="date" value="<?= $escapar($fechaSalida) ?>">
@@ -200,10 +200,10 @@ $urlPagina = static fn(int $numeroPagina): string => '?' . http_build_query($par
                             </div>
                             <div class="item-vuelo-accion">
                                 <?php if ($vuelo['descuentoPromocion'] !== null): ?>
-                                    <p class="item-vuelo-precio"><del>$ <?= number_format((float) $vuelo['precioOriginal'], 2, ',', '.') ?></del> $ <?= number_format((float) $vuelo['precioVuelo'], 2, ',', '.') ?></p>
+                                    <p class="item-vuelo-precio"><del>$ <?= number_format((float) $vuelo['precioOriginal'], 2, ',', '.') ?></del> $ <?= number_format((float) $vuelo['precioConDescuento'], 2, ',', '.') ?></p>
                                     <p>Promoción: -<?= number_format((float) $vuelo['descuentoPromocion'], 2, ',', '.') ?>%</p>
                                 <?php else: ?>
-                                    <p class="item-vuelo-precio">$ <?= number_format((float) $vuelo['precioVuelo'], 2, ',', '.') ?></p>
+                                    <p class="item-vuelo-precio">$ <?= number_format((float) $vuelo['precioConDescuento'], 2, ',', '.') ?></p>
                                 <?php endif; ?>
                                 <?php if ($usuarioPuedeReservar): ?>
                                     <a class="boton-vuelo-reservar" href="/Paginas/usuario/reservar_vuelo.php?codVuelo=<?= (int) $vuelo['codVuelo'] ?>">Reservar</a>
