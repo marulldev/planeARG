@@ -73,7 +73,7 @@ Antes de entregar, revisá **cada punto** de esta lista. Si algo no se cumple, e
 ## 8. Seguridad mínima
 
 - [x] Las contraseñas están hasheadas en la base de datos, nunca en texto plano.
-- [] Las páginas privadas no se pueden abrir sin estar logueado (probá pegando la URL directa en una ventana de incógnito).
+- [x] Las páginas privadas no se pueden abrir sin estar logueado (probá pegando la URL directa en una ventana de incógnito).
 - [x] Un usuario no puede ver ni editar datos de otro usuario cambiando el ID en la URL.
 - [x] Las consultas usan sentencias preparadas (nada de concatenar SQL).
 - [x] El contenido cargado por usuarios se escapa al mostrarlo (sin XSS).
@@ -81,11 +81,11 @@ Antes de entregar, revisá **cada punto** de esta lista. Si algo no se cumple, e
 
 ## 9. Visual y responsive
 
-- [ ] Se ve bien en celular, tablet y escritorio.
+- [x] Se ve bien en celular, tablet y escritorio.
 - [x] Nada se superpone, se corta ni requiere scroll horizontal.
 - [x] Estilo consistente entre pantallas (colores, tipografías, botones).
 - [x] Las imágenes tienen tamaño razonable y `alt`.
-- [ ] Las imágenes tiene título visible al pasar mouse sobre las mismas.
+- [x] Las imágenes tiene título visible al pasar mouse sobre las mismas.
 - [x] Contraste suficiente para leer los textos.
 
 ## 10. Última pasada antes de entregar
