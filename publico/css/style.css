@@ -3767,6 +3767,14 @@ a {
     gap: 16px;
 }
 
+.novedades-publicas-items {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    gap: 16px;
+    list-style: none;
+}
+
 .novedad-publica,
 .novedades-publicas-vacio {
     padding: 22px;
