@@ -23,11 +23,11 @@ Las promociones deben ser aprobadas por administración para mostrarse como ofer
 
 La hoja de estilos principal está en `publico/css/style.css`. Las dependencias PHP se declaran en `composer.json`; se utilizan PHPMailer y el SDK de Mail API de Hostinger para las funciones de correo.
 
-## credenciales
+## Credenciales
 
--credenciales ceo : felipenoseda6@gmail.com  --------- contraseña: ceo12                                                            
+-credenciales: usuario : matitorino04@gmail.com ------ contraseña: usuario12
 
--crdenciales: ususario : matitorino04@gmail.com ------ contraseña: usuario12
+-credenciales ceo : felipenoseda6@gmail.com ---- contraseña: ceo12
 
 -credenciales admin : mallorquin@gmail.com ----------- contraseña : admin12
 
