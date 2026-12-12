@@ -80,10 +80,12 @@ $formatearFecha = static fn(string $fecha): string => (
             <section class="novedades-publicas-lista" aria-label="Novedades vigentes">
                 <ol class="novedades-publicas-items">
                 <?php foreach ($novedades as $novedad): ?>
+                    <?php
+                        $textoAccesible = trim(preg_replace('/\s+/u', ' ', (string) $novedad['textoNovedad']) ?? '');
+                        $etiquetaNovedad = 'Novedad #' . (int) $novedad['codNovedad'] . '. ' . $textoAccesible;
+                    ?>
                     <li>
-                    <article class="novedad-publica" tabindex="0"
-                        aria-labelledby="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>"
-                        aria-describedby="texto-novedad-<?= (int) $novedad['codNovedad'] ?>">
+                    <article class="novedad-publica" tabindex="0" aria-label="<?= $escapar($etiquetaNovedad) ?>">
                         <h2 class="novedad-publica-titulo" id="titulo-novedad-<?= (int) $novedad['codNovedad'] ?>">Novedad #<?= (int) $novedad['codNovedad'] ?></h2>
                         <img class="imagen-contenido" src="<?= $escapar((string) ($novedad['imagenNovedad'] ?: '/publico/imagenes/novedad/promo_generica.png')) ?>" alt="">
                         <div class="novedad-publica-fechas">
